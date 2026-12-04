@@ -21,7 +21,7 @@ Run tests with `task`:
 > task check
 ```
 
-The tests use Node.js and `re2` (`node-re2`). This setup matches the runtime environment and regex engine used by Renovate itself.
+The tests use Node.js built-in test runner and `renovate --platform=local --dry-run=extract`. This runs Renovate's real regex engine and template expansion without npm dependencies.
 
 ## How to write the regex?
 

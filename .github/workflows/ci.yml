@@ -41,5 +41,4 @@ jobs:
           direnv export gha > "$GITHUB_ENV"
       - run: nix flake check
       - run: nix flake show
-      - run: npm ci
       - run: task check

@@ -14,7 +14,7 @@ tasks:
       - task: lint
     cmds:
       - renovate-config-validator --strict --no-global default.json .github/renovate.jsonc
-      - npm test
+      - node --test regex_test.ts
 
   fmt:
     cmds:
