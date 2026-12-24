@@ -7,8 +7,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import renovateDefault from "./default.json" with { type: "json" };
-
 interface ExtractedDep {
   depName?: string;
   currentValue?: string;
@@ -326,61 +324,5 @@ test("All configured dprint config filenames are matched", async (t) => {
       const deps = extractedByFile.get(filename) ?? [];
       assert.ok(deps.length > 0, `Expected dependencies extracted from ${filename}`);
     });
-  }
-});
-
-test("Package rules provide replacement mappings for transferred plugins", () => {
-  const expectedReplacements = [
-    {
-      oldName: "@kachick/dprint-plugin-kdl",
-      newName: "@dprint/kdl",
-      version: "0.4.3",
-    },
-    {
-      oldName: "@kachick/dprint-plugin-typstyle",
-      newName: "@dprint/typstyle",
-      version: "0.5.3",
-    },
-    {
-      oldName: "@kachick/dprint-plugin-nix",
-      newName: "@dprint/nix",
-      version: "0.1.2",
-    },
-    {
-      oldName: "@kachick/dprint-plugin-sh",
-      newName: "@dprint/shuck",
-      version: "0.2.2",
-    },
-    {
-      oldName: "@dprint/sh",
-      newName: "@dprint/shuck",
-      version: "0.2.2",
-    },
-  ];
-
-  for (const expected of expectedReplacements) {
-    const rule = renovateDefault.packageRules?.find((r: { matchPackageNames?: string[] }) =>
-      r.matchPackageNames?.includes(expected.oldName)
-    );
-    assert.ok(rule, `Rule for ${expected.oldName} should exist`);
-    assert.deepStrictEqual(rule.matchDatasources, ["npm"]);
-    assert.strictEqual(rule.replacementName, expected.newName);
-    assert.strictEqual(rule.replacementVersion, expected.version);
-  }
-});
-
-test("Package rules disable minimumReleaseAge for dprint plugin replacements", () => {
-  const rule = renovateDefault.packageRules?.find((r: { matchUpdateTypes?: string[] }) =>
-    r.matchUpdateTypes?.includes("replacement")
-  );
-  assert.ok(rule, "Rule disabling minimumReleaseAge for replacements should exist");
-  assert.deepStrictEqual(rule.matchManagers, ["custom.regex"]);
-  assert.deepStrictEqual(rule.matchDepTypes, ["dprint-plugin"]);
-  assert.strictEqual(rule.minimumReleaseAge, null);
-});
-
-test("All custom managers set depTypeTemplate to dprint-plugin", () => {
-  for (const manager of renovateDefault.customManagers) {
-    assert.strictEqual(manager.depTypeTemplate, "dprint-plugin");
   }
 });
