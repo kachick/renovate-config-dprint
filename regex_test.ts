@@ -369,6 +369,16 @@ test("Package rules provide replacement mappings for transferred plugins", () =>
   }
 });
 
+test("Package rules disable minimumReleaseAge for dprint plugin replacements", () => {
+  const rule = renovateDefault.packageRules?.find((r: { matchUpdateTypes?: string[] }) =>
+    r.matchUpdateTypes?.includes("replacement")
+  );
+  assert.ok(rule, "Rule disabling minimumReleaseAge for replacements should exist");
+  assert.deepStrictEqual(rule.matchManagers, ["custom.regex"]);
+  assert.deepStrictEqual(rule.matchDepTypes, ["dprint-plugin"]);
+  assert.strictEqual(rule.minimumReleaseAge, null);
+});
+
 test("All custom managers set depTypeTemplate to dprint-plugin", () => {
   for (const manager of renovateDefault.customManagers) {
     assert.strictEqual(manager.depTypeTemplate, "dprint-plugin");
